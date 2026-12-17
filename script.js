@@ -48,76 +48,40 @@ function show() {
 addEventListener("hashchange", show);
 $("back").onclick = () => location.hash = "";
 
-// ===== 3D KO'RISH =====
-let stop = null, session = 0;
-
+// ===== 3D VA AR KO'RISH =====
 function closeViewer() {
-  session++;
-  if (stop) stop();
-  stop = null;
   $("stage").replaceChildren();
   $("viewer").hidden = true;
 }
 $("close").onclick = closeViewer;
 
-async function openViewer(p) {
+function openViewer(p) {
   closeViewer();
-  const my = session;
   $("viewer").hidden = false;
   $("vname").textContent = p.name;
-  const msg = text => $("msg").textContent = text;
-  msg("3D model yuklanmoqda…");
-  try {
-    const THREE = await import("three");
-    const { OrbitControls } = await import("three/addons/controls/OrbitControls.js");
-    const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
-    const { RoomEnvironment } = await import("three/addons/environments/RoomEnvironment.js");
-    const gltf = p.model ? await new GLTFLoader().loadAsync(p.model).catch(() => null) : null;
-    if (my !== session) return;
-    if (!gltf) return msg("Bu taomning 3D modeli hali qo'shilmagan.");
-
-    const stage = $("stage"), w = stage.clientWidth, h = stage.clientHeight;
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    renderer.setSize(w, h);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    stage.append(renderer.domElement);
-
-    const scene = new THREE.Scene();
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-
-    // Har qanday o'lchamdagi modelni markazga va ekranga moslash
-    const model = gltf.scene;
-    const box = new THREE.Box3().setFromObject(model);
-    const size = box.getSize(new THREE.Vector3()).length();
-    model.position.sub(box.getCenter(new THREE.Vector3()));
-    scene.add(model);
-
-    const camera = new THREE.PerspectiveCamera(45, w / h, size / 100, size * 20);
-    const d = size * Math.max(1, 0.8 * h / w);
-    camera.position.set(0, d * 0.4, d);
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.enablePan = false;
-    controls.minDistance = size * 0.6;
-    controls.maxDistance = d * 2;
-
-    renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
-    stop = () => {
-      renderer.setAnimationLoop(null);
-      controls.dispose();
-      scene.traverse(o => {
-        o.geometry?.dispose();
-        [].concat(o.material || []).forEach(m => { Object.values(m).forEach(v => v?.isTexture && v.dispose()); m.dispose(); });
-      });
-      pmrem.dispose();
-      renderer.dispose();
-      renderer.forceContextLoss();
-    };
-    msg("Barmoq bilan aylantiring, ikki barmoq bilan kattalashtiring.");
-  } catch (e) {
-    if (my === session) msg("3D ko'rish ochilmadi. Internetni tekshirib, qayta urinib ko'ring.");
+  if (!p.model) {
+    $("msg").textContent = "Bu taomning 3D modeli hali qo'shilmagan.";
+    return;
   }
+  $("msg").textContent = "3D model yuklanmoqda…";
+  const mv = el("model-viewer", { src: p.model, alt: p.name });
+  mv.setAttribute("camera-controls", "");
+  mv.setAttribute("auto-rotate", "");
+  mv.setAttribute("shadow-intensity", "1");
+  mv.setAttribute("exposure", "1.1");
+  mv.setAttribute("ar", "");
+  mv.setAttribute("ar-modes", "scene-viewer webxr quick-look");
+  mv.setAttribute("ar-scale", "fixed");
+  mv.style.cssText = "width:100%;height:100%;--poster-color:transparent";
+  mv.addEventListener("load", () => {
+    $("msg").textContent = "Aylantiring, kattalashtiring. Stolda ko'rish uchun pastdagi tugmani bosing.";
+  });
+  mv.addEventListener("error", () => {
+    $("msg").textContent = "Bu taomning 3D modeli hali qo'shilmagan yoki ochilmadi.";
+  });
+  const ar = el("button", { slot: "ar-button", textContent: "Stolda ko'rish (AR)" });
+  ar.style.cssText = "position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#d5121a;color:#fff;border:0;border-radius:12px;min-height:48px;padding:0 20px;font-size:16px";
+  mv.append(ar);
+  $("stage").append(mv);
 }
 show();
