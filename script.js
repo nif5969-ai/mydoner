@@ -70,7 +70,7 @@ function openViewer(p) {
   mv.setAttribute("shadow-intensity", "1");
   mv.setAttribute("exposure", "1.1");
   mv.setAttribute("ar", "");
-  mv.setAttribute("ar-modes", "scene-viewer webxr quick-look");
+  mv.setAttribute("ar-modes", "scene-viewer webxr");
   mv.setAttribute("ar-scale", "fixed");
   mv.style.cssText = "width:100%;height:100%;--poster-color:transparent";
   mv.addEventListener("load", () => {
