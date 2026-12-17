@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MyDoners menyu</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header><img src="images/logo.jpg" alt="MyDoners fast food"></header>
+<main>
+  <div id="home"></div>
+  <section id="list" hidden>
+    <div class="bar"><button id="back">‹ Orqaga</button><h1 id="title"></h1></div>
+    <div id="products"></div>
+  </section>
+</main>
+<div id="viewer" hidden>
+  <div class="bar"><button id="close">‹ Orqaga</button><h2 id="vname"></h2></div>
+  <div id="stage"></div>
+  <p id="msg"></p>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
