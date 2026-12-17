@@ -8,7 +8,7 @@ const categories = [
 // Har bir qator { } ichida va oxirida vergul bo'ladi.
 const products = [
   { category: "pizza",  name: "Peperoni Pizza", price: "70 000 / 85 000", image: "images/pizza.jpg",  model: "models/peperoni.glb" },
-  { category: "burger", name: "GamBurger",      price: "28 000",          image: "images/burger.jpg", model: "models/gamburger.glb" },
+  { category: "burger", name: "GamBurger",      price: "28 000",          image: "images/burger.jpg", model: "gamburger.glb" },
 ];
 
 // ===== PASTDAGI KODNI O'ZGARTIRMANG =====
